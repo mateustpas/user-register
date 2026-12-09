@@ -12,7 +12,7 @@ public class EnderecoDTO {
     private String estado;
     private String cidade;
     private String rua;
-    private Long numero;
+    private String numero;
     private String complemento;
     private String cep;
 }

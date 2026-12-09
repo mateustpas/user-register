@@ -23,7 +23,7 @@ public class Endereco {
     @Column(name="rua", length=100)
     private String rua;
     @Column(name="numero")
-    private Long numero;
+    private String numero;
     @Column(name="complemento")
     private String complemento;
     @Column(name="cep", length=9)
