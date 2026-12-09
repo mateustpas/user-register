@@ -6,6 +6,7 @@ import dev.mateustpas.user_register.infrastructure.entity.Usuario;
 import dev.mateustpas.user_register.infrastructure.exceptions.ConflictException;
 import dev.mateustpas.user_register.infrastructure.exceptions.ResourceNotFoundException;
 import dev.mateustpas.user_register.infrastructure.repository.UsuarioRepository;
+import dev.mateustpas.user_register.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,6 +20,7 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final UsuarioConverter usuarioConverter;
     private final PasswordEncoder passwordEncoder;
+    private final JwtUtil jwtUtil;
 
     public UsuarioDTO salvaUsuario(UsuarioDTO usuarioDTO) {
         verificaEmailRepetido(usuarioDTO.getEmail());
@@ -51,5 +53,18 @@ public class UsuarioService {
 
     public void deletaUsuarioPorEmail(String email) {
         usuarioRepository.deleteByEmail(email);
+    }
+
+    public UsuarioDTO atualizaDadosUsuario(String token, UsuarioDTO usuarioDTO) {
+        String email = jwtUtil.extractUsername(token.substring(7));   //Acha o email do usuário no token
+
+        usuarioDTO.setSenha(usuarioDTO.getSenha() != null ? passwordEncoder.encode(usuarioDTO.getSenha()) : null);     //Codifica a senha novamente
+        Usuario usuarioEntity = usuarioRepository.findByEmail(email).orElseThrow(() ->   //Busca o usuario pelo email encontrado
+                new ResourceNotFoundException("Email não localizado!"));
+
+        Usuario usuario = usuarioConverter.atualizaUsuario(usuarioDTO, usuarioEntity);    //Preenche usuário atualizado sem lacuans
+
+        return usuarioConverter.paraUsuarioDTO(usuarioRepository.save(usuario));      //Retorna o usuário atualizado e protegido
+
     }
 }
