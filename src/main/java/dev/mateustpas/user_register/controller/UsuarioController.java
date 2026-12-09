@@ -1,10 +1,13 @@
 package dev.mateustpas.user_register.controller;
 
 import dev.mateustpas.user_register.business.UsuarioService;
+import dev.mateustpas.user_register.business.dto.EnderecoDTO;
+import dev.mateustpas.user_register.business.dto.TelefoneDTO;
 import dev.mateustpas.user_register.business.dto.UsuarioDTO;
 import dev.mateustpas.user_register.infrastructure.entity.Usuario;
 import dev.mateustpas.user_register.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.Response;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -34,7 +37,7 @@ public class UsuarioController {
     }
 
     @GetMapping
-    public ResponseEntity<Usuario> buscaUsuarioPorEmail(@RequestParam("email") String email) {
+    public ResponseEntity<UsuarioDTO> buscaUsuarioPorEmail(@RequestParam("email") String email) {
         return ResponseEntity.ok(usuarioService.buscaUsuarioPorEmail(email));
     }
 
@@ -48,5 +51,17 @@ public class UsuarioController {
     public ResponseEntity<UsuarioDTO> atualizaDadosUsuario(@RequestBody UsuarioDTO usuarioDTO,
                                                            @RequestHeader("Authorization") String token) {
         return ResponseEntity.ok(usuarioService.atualizaDadosUsuario(token,usuarioDTO));
+    }
+
+    @PutMapping("/endereco")
+    public ResponseEntity<EnderecoDTO> atualizaDadosEndereco(@RequestBody EnderecoDTO enderecoDTO,
+                                                             @RequestParam("id") Long id) {
+        return ResponseEntity.ok(usuarioService.atualizaEnderecoUsuario(id,enderecoDTO));
+    }
+
+    @PutMapping("/telefone")
+    public ResponseEntity<TelefoneDTO> atualizaDadosTelefone(@RequestBody TelefoneDTO telefoneDTO,
+                                                             @RequestParam("id") Long id) {
+        return ResponseEntity.ok(usuarioService.atualizaTelefoneUsuario(id,telefoneDTO));
     }
 }

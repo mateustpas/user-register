@@ -9,6 +9,7 @@ import lombok.*;
 @Builder
 public class EnderecoDTO {
 
+    private Long id;
     private String estado;
     private String cidade;
     private String rua;
