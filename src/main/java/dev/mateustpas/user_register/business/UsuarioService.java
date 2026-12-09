@@ -1,10 +1,16 @@
 package dev.mateustpas.user_register.business;
 
 import dev.mateustpas.user_register.business.converter.UsuarioConverter;
+import dev.mateustpas.user_register.business.dto.EnderecoDTO;
+import dev.mateustpas.user_register.business.dto.TelefoneDTO;
 import dev.mateustpas.user_register.business.dto.UsuarioDTO;
+import dev.mateustpas.user_register.infrastructure.entity.Endereco;
+import dev.mateustpas.user_register.infrastructure.entity.Telefone;
 import dev.mateustpas.user_register.infrastructure.entity.Usuario;
 import dev.mateustpas.user_register.infrastructure.exceptions.ConflictException;
 import dev.mateustpas.user_register.infrastructure.exceptions.ResourceNotFoundException;
+import dev.mateustpas.user_register.infrastructure.repository.EnderecoRepository;
+import dev.mateustpas.user_register.infrastructure.repository.TelefoneRepository;
 import dev.mateustpas.user_register.infrastructure.repository.UsuarioRepository;
 import dev.mateustpas.user_register.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -16,11 +22,16 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class UsuarioService {
 
-    //DEPENDÊNCIAS
+    //INJEÇÕES DE DEPENDÊNCIAS
     private final UsuarioRepository usuarioRepository;
+    private final EnderecoRepository enderecoRepository;
+    private final TelefoneRepository telefoneRepository;
+
     private final UsuarioConverter usuarioConverter;
+
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
+
 
     public UsuarioDTO salvaUsuario(UsuarioDTO usuarioDTO) {
         verificaEmailRepetido(usuarioDTO.getEmail());
@@ -46,9 +57,17 @@ public class UsuarioService {
         return usuarioRepository.existsByEmail(email);
     }  //VERIFICA SE O EMAIL EXISTE NO BANCO DE DADOS
 
-    public Usuario buscaUsuarioPorEmail(String email) {
-        return usuarioRepository.findByEmail(email).orElseThrow(
-                () -> new ResourceNotFoundException("Email não encontrado: " + email));
+    public UsuarioDTO buscaUsuarioPorEmail(String email) {
+        try
+        {
+            return usuarioConverter.paraUsuarioDTO(
+                    usuarioRepository.findByEmail(email).orElseThrow(
+                    () -> new ResourceNotFoundException("Email não encontrado: " + email)));
+        }
+        catch (ResourceNotFoundException e)
+        {
+            throw new ResourceNotFoundException("Email não encontrado " + email);
+        }
     }
 
     public void deletaUsuarioPorEmail(String email) {
@@ -66,5 +85,23 @@ public class UsuarioService {
 
         return usuarioConverter.paraUsuarioDTO(usuarioRepository.save(usuario));      //Retorna o usuário atualizado e protegido
 
+    }
+
+    public EnderecoDTO atualizaEnderecoUsuario(Long idEndereco, EnderecoDTO enderecoDTO) {
+        Endereco entity = enderecoRepository.findById(idEndereco).orElseThrow(() ->
+                new ResourceNotFoundException("Endereço não localizado!"));
+
+        Endereco endereco = usuarioConverter.atualizaEndereco(enderecoDTO, entity);
+
+        return usuarioConverter.paraEnderecoDTO(enderecoRepository.save(endereco));
+    }
+
+    public TelefoneDTO atualizaTelefoneUsuario(Long idTelefone, TelefoneDTO telefoneDTO) {
+        Telefone entity = telefoneRepository.findById(idTelefone).orElseThrow(() ->
+                new ResourceNotFoundException("Telefone não localizado!"));
+
+        Telefone telefone = usuarioConverter.atualizaTelefone(telefoneDTO, entity);
+
+        return usuarioConverter.paraTelefoneDTO(telefoneRepository.save(telefone));
     }
 }
