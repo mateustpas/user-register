@@ -34,6 +34,17 @@ public class UsuarioConverter {
                 .cep((enderecoDTO.getCep()))
                 .build();
     }
+    public Endereco paraEnderecoEntity(EnderecoDTO enderecoDTO, Long idUsuario) {
+        return Endereco.builder()
+                .estado(enderecoDTO.getEstado())
+                .cidade(enderecoDTO.getCidade())
+                .rua(enderecoDTO.getRua())
+                .numero(enderecoDTO.getNumero())
+                .complemento(enderecoDTO.getComplemento())
+                .cep((enderecoDTO.getCep()))
+                .usuario_id(idUsuario)
+                .build();
+    }
     public List<Endereco> paraListaEndereco(List<EnderecoDTO> enderecoDTOS) {
         ArrayList<Endereco> enderecos = new ArrayList<>();
         for (EnderecoDTO enderecoDTO : enderecoDTOS) {
@@ -46,6 +57,13 @@ public class UsuarioConverter {
         return Telefone.builder()
                 .numero(telefoneDTO.getNumero())
                 .ddd(telefoneDTO.getDdd())
+                .build();
+    }
+    public Telefone paraTelefoneEntity(TelefoneDTO telefoneDTO, Long idUsuario) {
+        return Telefone.builder()
+                .numero(telefoneDTO.getNumero())
+                .ddd(telefoneDTO.getDdd())
+                .usuario_id(idUsuario)
                 .build();
     }
     public List<Telefone> paraListaTelefone(List<TelefoneDTO> telefoneDTOS) {

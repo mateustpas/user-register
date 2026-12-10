@@ -4,6 +4,7 @@ import dev.mateustpas.user_register.business.UsuarioService;
 import dev.mateustpas.user_register.business.dto.EnderecoDTO;
 import dev.mateustpas.user_register.business.dto.TelefoneDTO;
 import dev.mateustpas.user_register.business.dto.UsuarioDTO;
+import dev.mateustpas.user_register.infrastructure.entity.Endereco;
 import dev.mateustpas.user_register.infrastructure.entity.Usuario;
 import dev.mateustpas.user_register.infrastructure.security.JwtUtil;
 import lombok.RequiredArgsConstructor;
@@ -59,9 +60,22 @@ public class UsuarioController {
         return ResponseEntity.ok(usuarioService.atualizaEnderecoUsuario(id,enderecoDTO));
     }
 
+    @PostMapping("/endereco")
+    public ResponseEntity<EnderecoDTO> cadastraEndereco(@RequestBody EnderecoDTO enderecoDTO,
+                                                        @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(usuarioService.cadastraEndereco(token,enderecoDTO));
+    }
+
     @PutMapping("/telefone")
     public ResponseEntity<TelefoneDTO> atualizaDadosTelefone(@RequestBody TelefoneDTO telefoneDTO,
                                                              @RequestParam("id") Long id) {
         return ResponseEntity.ok(usuarioService.atualizaTelefoneUsuario(id,telefoneDTO));
     }
+
+    @PostMapping("/telefone")
+    public ResponseEntity<TelefoneDTO> cadastraTelefone(@RequestBody TelefoneDTO telefoneDTO,
+                                                        @RequestHeader("Authorization") String token) {
+        return ResponseEntity.ok(usuarioService.cadastraTelefone(token, telefoneDTO));
+    }
+
 }
